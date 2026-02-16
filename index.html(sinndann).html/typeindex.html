@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>恋愛モンスタータイプ診断</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+```
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+        background: linear-gradient(135deg, #FFE5B4 0%, #FFB6D9 50%, #E6B3FF 100%);
+        min-height: 100vh;
+        padding: 10px;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        min-height: 80vh;
+    }
+
+    h1 {
+        text-align: center;
+        background: linear-gradient(135deg, #FF69B4, #FF1493, #C71585);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 2em;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 1em;
+    }
+
+    /* スタート画面 */
+    .start-screen {
+        text-align: center;
+        padding: 40px 20px;
+    }
+
+    .monster-types {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin: 30px 0;
+    }
+
+    .type-card {
+        background: linear-gradient(135deg, #FFF5F5 0%, #FFE5E5 100%);
+        padding: 20px;
+        border-radius: 15px;
+        border: 2px solid #FFB6D9;
+    }
+
+    .type-emoji {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+    }
+
+    .type-name {
+        font-size: 1.1em;
+        font-weight: bold;
+        color: #FF1493;
+        margin-bottom: 5px;
+    }
+
+    .type-desc {
+        font-size: 0.85em;
+        color: #666;
+    }
+
+    .start-button {
+        display: block;
+        width: 100%;
+        max-width: 300px;
+        margin: 30px auto;
+        padding: 18px;
+        font-size: 1.3em;
+        background: linear-gradient(135deg, #FF69B4, #FF1493, #C71585);
+        color: white;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4);
+        transition: all 0.2s;
+    }
+
+    .start-button:active {
+        transform: scale(0.98);
+    }
+
+    /* 質問画面 */
+    .question-screen {
+        display: none;
+    }
+
+    .progress-bar {
+        background: #f0f0f0;
+        height: 8px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        background: linear-gradient(90deg, #FF69B4, #FF1493);
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.3s;
+    }
+
+    .question-number {
+        text-align: center;
+        color: #FF1493;
+        font-weight: bold;
+        margin-bottom: 15px;
+        font-size: 0.9em;
+    }
+
+    .question-text {
+        background: linear-gradient(135deg, #FFF5F5 0%, #FFE5E5 100%);
+        padding: 25px;
+        border-radius: 15px;
+        border: 2px solid #FFB6D9;
+        margin-bottom: 25px;
+        font-size: 1.1em;
+        font-weight: bold;
+        color: #333;
+        text-align: center;
+        line-height: 1.6;
+    }
+
+    .answers {
+        display: grid;
+        gap: 12px;
+    }
+
+    .answer-btn {
+        padding: 18px;
+        background: white;
+        border: 2px solid #FFB6D9;
+        border-radius: 12px;
+        font-size: 1em;
+        color: #333;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: left;
+        line-height: 1.5;
+    }
+
+    .answer-btn:hover {
+        background: #FFF5F5;
+        border-color: #FF69B4;
+    }
+
+    .answer-btn:active {
+        transform: scale(0.98);
+        background: linear-gradient(135deg, #FFE5F0 0%, #FFD0E5 100%);
+    }
+
+    /* 結果画面 */
+    .result-screen {
+        display: none;
+        animation: fadeIn 0.5s;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-card {
+        background: linear-gradient(135deg, #FFF5F5 0%, #FFE5E5 100%);
+        padding: 30px;
+        border-radius: 20px;
+        border: 3px solid #FFB6D9;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .result-emoji {
+        font-size: 5em;
+        margin-bottom: 15px;
+    }
+
+    .result-type {
+        font-size: 2em;
+        font-weight: bold;
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .result-subtitle {
+        font-size: 1.1em;
+        color: #666;
+        margin-bottom: 25px;
+    }
+
+    .result-description {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .result-description h3 {
+        color: #FF1493;
+        margin-bottom: 15px;
+        font-size: 1.2em;
+    }
+
+    .result-description p {
+        color: #555;
+        line-height: 1.8;
+        font-size: 0.95em;
+        margin-bottom: 15px;
+    }
+
+    .characteristics {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    .characteristics h4 {
+        color: #FF1493;
+        margin-bottom: 12px;
+        font-size: 1.1em;
+    }
+
+    .characteristics ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .characteristics li {
+        padding: 8px 0;
+        color: #555;
+        font-size: 0.9em;
+        line-height: 1.6;
+    }
+
+    .characteristics li:before {
+        content: "✓ ";
+        color: #FF69B4;
+        font-weight: bold;
+        margin-right: 5px;
+    }
+
+    .action-buttons {
+        display: grid;
+        gap: 12px;
+    }
+
+    .btn {
+        padding: 16px;
+        border: none;
+        border-radius: 30px;
+        font-size: 1.1em;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 20, 147, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #FF1493;
+        border: 2px solid #FF1493;
+    }
+
+    .btn-share {
+        background: #00B900;
+        color: white;
+    }
+
+    @media (max-width: 400px) {
+        .monster-types {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <!-- スタート画面 -->
+        <div class="start-screen" id="startScreen">
+            <h1>💕 恋愛モンスター診断 💕</h1>
+            <p class="subtitle">あなたの恋愛タイプを4つのモンスターで分析</p>
+
+```
+        <div class="monster-types">
+            <div class="type-card">
+                <div class="type-emoji">🔥</div>
+                <div class="type-name">溺愛タイプ</div>
+                <div class="type-desc">恋愛最優先・情熱的</div>
+            </div>
+            <div class="type-card">
+                <div class="type-emoji">✨</div>
+                <div class="type-name">魅惑タイプ</div>
+                <div class="type-desc">ミステリアス・魅力的</div>
+            </div>
+            <div class="type-card">
+                <div class="type-emoji">🛡️</div>
+                <div class="type-name">堅実タイプ</div>
+                <div class="type-desc">誠実・真面目</div>
+            </div>
+            <div class="type-card">
+                <div class="type-emoji">🌟</div>
+                <div class="type-name">自立タイプ</div>
+                <div class="type-desc">自己管理・大人</div>
+            </div>
+        </div>
+
+        <button class="start-button" onclick="startDiagnosis()">診断を始める 💘</button>
+    </div>
+
+    <!-- 質問画面 -->
+    <div class="question-screen" id="questionScreen">
+        <h1>💕 恋愛モンスター診断 💕</h1>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="question-number" id="questionNumber"></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="answers" id="answers"></div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div class="result-screen" id="resultScreen">
+        <h1>💕 診断結果 💕</h1>
+        <div class="result-card">
+            <div class="result-emoji" id="resultEmoji"></div>
+            <div class="result-type" id="resultType"></div>
+            <div class="result-subtitle" id="resultSubtitle"></div>
+        </div>
+
+        <div class="result-description" id="resultDescription"></div>
+        <div class="characteristics" id="resultCharacteristics"></div>
+
+        <div class="action-buttons">
+            <a href="https://sunny-syrniki-82697c.netlify.app/" class="btn btn-primary" style="display: block; text-decoration: none; text-align: center;">
+                相性診断をする 💑
+            </a>
+            <button class="btn btn-share" onclick="shareResult()">
+                結果をシェアする 📤
+            </button>
+            <button class="btn btn-secondary" onclick="retryDiagnosis()">
+                もう一度診断する 🔄
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 質問データ
+    const questions = [
+        {
+            question: "恋人とのデートプラン、どう決める？",
+            answers: [
+                { text: "相手の好みを最優先！相手が喜ぶプランを考える", type: "dekiai" },
+                { text: "ミステリアスに！当日までサプライズにする", type: "miwaku" },
+                { text: "事前にしっかり計画！失敗しないように準備", type: "kenjitsu" },
+                { text: "その時の気分で！柔軟に対応する", type: "jiritsu" }
+            ]
+        },
+        {
+            question: "恋人から連絡がない時、あなたは？",
+            answers: [
+                { text: "心配で何度も連絡しちゃう", type: "dekiai" },
+                { text: "あえて連絡しない。駆け引きも楽しむ", type: "miwaku" },
+                { text: "適度に連絡して、返信を待つ", type: "kenjitsu" },
+                { text: "特に気にしない。自分の時間を楽しむ", type: "jiritsu" }
+            ]
+        },
+        {
+            question: "告白するならどのタイミング？",
+            answers: [
+                { text: "好きになったらすぐ！気持ちを隠せない", type: "dekiai" },
+                { text: "相手が気になってきた頃を見計らって", type: "miwaku" },
+                { text: "ある程度仲良くなってから慎重に", type: "kenjitsu" },
+                { text: "自然な流れで。焦らず待つ", type: "jiritsu" }
+            ]
+        },
+        {
+            question: "恋人とケンカした時の対応は？",
+            answers: [
+                { text: "すぐに謝る！とにかく仲直りしたい", type: "dekiai" },
+                { text: "少し距離を置いて、相手から来るのを待つ", type: "miwaku" },
+                { text: "冷静に話し合って、解決策を探す", type: "kenjitsu" },
+                { text: "お互い落ち着いてから、大人の対応", type: "jiritsu" }
+            ]
+        },
+        {
+            question: "理想のデート頻度は？",
+            answers: [
+                { text: "毎日会いたい！できるだけ一緒にいたい", type: "dekiai" },
+                { text: "会いすぎず、程よい距離感を保つ", type: "miwaku" },
+                { text: "週1〜2回、しっかり予定を立てて", type: "kenjitsu" },
+                { text: "お互いの都合に合わせて柔軟に", type: "jiritsu" }
+            ]
+        },
+        {
+            question: "恋人の誕生日プレゼント、どう選ぶ？",
+            answers: [
+                { text: "相手が欲しがっていたもの！リサーチ重視", type: "dekiai" },
+                { text: "サプライズ性重視！意外性のあるもの", type: "miwaku" },
+                { text: "実用的で長く使えるもの", type: "kenjitsu" },
+                { text: "センス重視！自分が良いと思うもの", type: "jiritsu" }
+            ]
+        },
+        {
+            question: "恋愛と仕事・趣味のバランスは？",
+            answers: [
+                { text: "恋愛最優先！他は二の次", type: "dekiai" },
+                { text: "恋愛も大事だけど、ミステリアスさも保つ", type: "miwaku" },
+                { text: "バランスよく、どちらも大切に", type: "kenjitsu" },
+                { text: "自分の時間も大切。恋愛だけに依存しない", type: "jiritsu" }
+            ]
+        },
+        {
+            question: "SNSでの恋人との関係性は？",
+            answers: [
+                { text: "ラブラブ投稿しまくり！隠さない", type: "dekiai" },
+                { text: "匂わせ程度。全部は見せない", type: "miwaku" },
+                { text: "記念日など特別な時だけ投稿", type: "kenjitsu" },
+                { text: "あまり投稿しない。プライベート重視", type: "jiritsu" }
+            ]
+        },
+        {
+            question: "恋人の元カレ・元カノの話題が出たら？",
+            answers: [
+                { text: "めちゃくちゃ気になる！詳しく聞きたい", type: "dekiai" },
+                { text: "さらっと流すけど、内心は気になる", type: "miwaku" },
+                { text: "過去のことなので、あまり気にしない", type: "kenjitsu" },
+                { text: "全然気にならない。今が大事", type: "jiritsu" }
+            ]
+        },
+        {
+            question: "将来の結婚について、どう考える？",
+            answers: [
+                { text: "早く結婚したい！ゴールは結婚", type: "dekiai" },
+                { text: "結婚も視野に入れつつ、焦らない", type: "miwaku" },
+                { text: "しっかり計画を立ててから", type: "kenjitsu" },
+                { text: "結婚にこだわらない。形より中身", type: "jiritsu" }
+            ]
+        }
+    ];
+
+    // タイプ別結果データ
+    const results = {
+        dekiai: {
+            emoji: "🔥",
+            type: "溺愛タイプ",
+            subtitle: "恋愛最優先・情熱的なモンスター",
+            description: "あなたは恋愛に全力投球する情熱的なタイプ！恋人のことを何よりも大切に思い、愛情表現も豊かです。一途で献身的なあなたは、相手を溺愛し、常に相手のことを考えています。感情表現がストレートで、嘘がつけない純粋な心の持ち主です。",
+            characteristics: [
+                "恋愛最優先で、恋人のために時間を惜しまない",
+                "愛情表現が豊かで、ストレートに気持ちを伝える",
+                "一途で献身的、浮気は絶対にしない",
+                "相手の幸せが自分の幸せと感じる",
+                "寂しがり屋で、恋人といつも一緒にいたい",
+                "感情的になりやすく、嫉妬深い一面も"
+            ]
+        },
+        miwaku: {
+            emoji: "✨",
+            type: "魅惑タイプ",
+            subtitle: "ミステリアス・魅力的なモンスター",
+            description: "あなたは掴めない魅力で相手を惹きつけるタイプ！ミステリアスな雰囲気を持ち、程よい距離感を保つのが得意です。全てをさらけ出さず、相手を飽きさせない工夫を自然とできる、恋愛上手な魅惑的な存在です。",
+            characteristics: [
+                "ミステリアスな雰囲気で相手を惹きつける",
+                "程よい距離感を保ち、追いかけさせる",
+                "恋愛の駆け引きを楽しめる",
+                "自由奔放で束縛されるのが苦手",
+                "モテる自覚があり、恋愛経験豊富",
+                "全てを見せず、謎めいた魅力がある"
+            ]
+        },
+        kenjitsu: {
+            emoji: "🛡️",
+            type: "堅実タイプ",
+            subtitle: "誠実・真面目なモンスター",
+            description: "あなたは誠実で真面目な恋愛をするタイプ！計画的で慎重、相手のことをしっかり見極めてから関係を深めていきます。浮ついたところがなく、安定した関係を築くことを大切にする、信頼できるパートナーです。",
+            characteristics: [
+                "誠実で嘘がつけない、真面目な性格",
+                "計画的で、将来を見据えた恋愛をする",
+                "浮気は絶対にせず、一途に愛を貫く",
+                "安定した関係を何より大切にする",
+                "慎重派で、時間をかけて信頼を築く",
+                "堅実で、パートナーとして非常に信頼できる"
+            ]
+        },
+        jiritsu: {
+            emoji: "🌟",
+            type: "自立タイプ",
+            subtitle: "自己管理・大人のモンスター",
+            description: "あなたは自立した大人の恋愛をするタイプ！恋愛だけに依存せず、自分の時間や趣味も大切にできます。お互いを尊重し合える成熟した関係を築け、束縛せず束縛されない、理想的なパートナーシップを作れます。",
+            characteristics: [
+                "自立していて、恋愛に依存しない",
+                "自分の時間や趣味を大切にできる",
+                "お互いを尊重し合える成熟した関係を築く",
+                "束縛せず、相手の自由も認める",
+                "冷静で大人な対応ができる",
+                "恋愛と他のことのバランスが取れている"
+            ]
+        }
+    };
+
+    let currentQuestion = 0;
+    let scores = { dekiai: 0, miwaku: 0, kenjitsu: 0, jiritsu: 0 };
+
+    function startDiagnosis() {
+        document.getElementById('startScreen').style.display = 'none';
+        document.getElementById('questionScreen').style.display = 'block';
+        currentQuestion = 0;
+        scores = { dekiai: 0, miwaku: 0, kenjitsu: 0, jiritsu: 0 };
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const question = questions[currentQuestion];
+        const progress = ((currentQuestion + 1) / questions.length) * 100;
+        
+        document.getElementById('progressFill').style.width = progress + '%';
+        document.getElementById('questionNumber').textContent = `質問 ${currentQuestion + 1} / ${questions.length}`;
+        document.getElementById('questionText').textContent = question.question;
+        
+        const answersDiv = document.getElementById('answers');
+        answersDiv.innerHTML = '';
+        
+        question.answers.forEach((answer, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.textContent = answer.text;
+            btn.onclick = () => selectAnswer(answer.type);
+            answersDiv.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(type) {
+        scores[type]++;
+        currentQuestion++;
+        
+        if (currentQuestion < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        const resultType = Object.keys(scores).reduce((a, b) => 
+            scores[a] > scores[b] ? a : b
+        );
+        
+        const result = results[resultType];
+        
+        document.getElementById('questionScreen').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'block';
+        
+        document.getElementById('resultEmoji').textContent = result.emoji;
+        document.getElementById('resultType').textContent = result.type;
+        document.getElementById('resultSubtitle').textContent = result.subtitle;
+        
+        document.getElementById('resultDescription').innerHTML = `
+            <h3>📝 あなたの恋愛スタイル</h3>
+            <p>${result.description}</p>
+        `;
+        
+        const charList = result.characteristics.map(char => `<li>${char}</li>`).join('');
+        document.getElementById('resultCharacteristics').innerHTML = `
+            <h4>✨ 特徴</h4>
+            <ul>${charList}</ul>
+        `;
+        
+        // 結果をローカルストレージに保存
+        localStorage.setItem('loveMonsterType', resultType);
+    }
+
+    function shareResult() {
+        const resultType = Object.keys(scores).reduce((a, b) => 
+            scores[a] > scores[b] ? a : b
+        );
+        const result = results[resultType];
+        const currentUrl = window.location.href.split('?')[0];
+        
+        const message = `【恋愛モンスター診断】\n私は${result.emoji}${result.type}でした！\n\nあなたも診断してみよう💕\n${currentUrl}`;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: '恋愛モンスター診断',
+                text: message
+            }).catch(err => console.log('シェアキャンセル'));
+        } else {
+            const textArea = document.createElement('textarea');
+            textArea.value = message;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            alert('メッセージをコピーしました!\nLINEなどで送ってシェアしてください📤');
+        }
+    }
+
+    function retryDiagnosis() {
+        document.getElementById('resultScreen').style.display = 'none';
+        document.getElementById('startScreen').style.display = 'block';
+    }
+</script>
+```
+
+</body>
+</html>
